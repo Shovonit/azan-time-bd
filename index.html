@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>আজান টাইম BD</title>
+
+<link rel="manifest" href="manifest.json">
+
+<style>
+:root{
+--green:#006838;
+--gold:#C9A227;
+--dark:#121212;
+--light:#f4f4f4;
+}
+
+body{
+font-family: Arial, sans-serif;
+margin:0;
+background:var(--light);
+color:black;
+}
+
+.dark-mode{
+background:var(--dark);
+color:white;
+}
+
+header{
+background:linear-gradient(to right, var(--green), var(--gold));
+color:white;
+padding:15px;
+text-align:center;
+}
+
+.container{ padding:15px; }
+
+.card{
+background:white;
+padding:15px;
+margin-bottom:10px;
+border-radius:10px;
+box-shadow:0 0 5px #ccc;
+}
+
+.dark-mode .card{
+background:#1e1e1e;
+color:white;
+}
+
+select, button{
+width:100%;
+padding:10px;
+margin-top:10px;
+}
+
+.install-btn{
+background:var(--gold);
+color:black;
+font-weight:bold;
+}
+
+.contact-btn{
+display:block;
+text-align:center;
+padding:10px;
+margin:8px 0;
+color:white;
+text-decoration:none;
+border-radius:6px;
+font-weight:bold;
+}
+
+.call{background:#007bff;}
+.whatsapp{background:#25D366;}
+.facebook{background:#1877F2;}
+
+.footer{
+text-align:center;
+background:#222;
+color:white;
+padding:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>আজান টাইম BD</h2>
+<p>ইসলামিক ফাউন্ডেশন বাংলাদেশ অনুযায়ী</p>
+<button onclick="toggleDark()" style="margin-top:5px;">🌙 Dark Mode</button>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h3>📍 আপনার স্থান নির্বাচন করুন</h3>
+
+<label>বিভাগ:</label>
+<select id="division">
+<option value="Dhaka">ঢাকা</option>
+<option value="Chittagong">চট্টগ্রাম</option>
+<option value="Rajshahi">রাজশাহী</option>
+<option value="Khulna">খুলনা</option>
+<option value="Barishal">বরিশাল</option>
+<option value="Sylhet">সিলেট</option>
+<option value="Rangpur">রংপুর</option>
+<option value="Mymensingh">ময়মনসিংহ</option>
+</select>
+
+<label>জেলা:</label>
+<select id="district">
+<option value="Dhaka">ঢাকা</option>
+<option value="Narayanganj">নারায়ণগঞ্জ</option>
+<option value="Gazipur">গাজীপুর</option>
+<option value="Chittagong">চট্টগ্রাম</option>
+<option value="Coxsbazar">কক্সবাজার</option>
+<option value="Rajshahi">রাজশাহী</option>
+<option value="Khulna">খুলনা</option>
+<option value="Barishal">বরিশাল</option>
+<option value="Sylhet">সিলেট</option>
+</select>
+
+<button onclick="getPrayerTimes()">সময়সূচি দেখুন</button>
+</div>
+
+<div class="card" id="times" style="display:none;">
+<h3>🕌 আজকের নামাজের সময়</h3>
+<p id="fajr"></p>
+<p id="dhuhr"></p>
+<p id="asr"></p>
+<p id="maghrib"></p>
+<p id="isha"></p>
+<small>API: AlAdhan (Global Prayer API)</small>
+</div>
+
+<div class="card">
+<h3>📖 নামাজের নিয়ম (সংক্ষেপে)</h3>
+<ul>
+<li>অজু করা</li>
+<li>কিবলার দিকে মুখ করা</li>
+<li>নিয়ত করা</li>
+<li>তাকবির (আল্লাহু আকবার)</li>
+<li>কিরাত পাঠ</li>
+<li>রুকু ও সিজদা আদায়</li>
+<li>তাশাহুদ ও সালাম</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>📿 প্রয়োজনীয় দোয়া</h3>
+<p>✔ অজুর দোয়া</p>
+<p>✔ নামাজের শুরুতে দোয়া</p>
+<p>✔ সালামের পর দোয়া</p>
+</div>
+
+<div class="card">
+<h3>📲 Install App</h3>
+<button class="install-btn" id="installBtn">Install আজান টাইম BD</button>
+</div>
+
+<div class="card">
+<h3>📞 Contact</h3>
+<a href="tel:01843860547" class="contact-btn call">📞 কল করুন</a>
+<a href="https://wa.me/8801843860547" class="contact-btn whatsapp">💬 WhatsApp করুন</a>
+<a href="https://www.facebook.com/shovonradiographer" class="contact-btn facebook">📘 Facebook</a>
+</div>
+
+</div>
+
+<div class="footer">
+<p>Developed by: <b>Shovon IT House</b></p>
+</div>
+
+<script>
+// Dark Mode
+function toggleDark(){
+document.body.classList.toggle("dark-mode");
+}
+
+// Prayer Time API
+function getPrayerTimes(){
+let district = document.getElementById("district").value;
+
+fetch(`https://api.aladhan.com/v1/timingsByCity?city=${district}&country=Bangladesh&method=2`)
+.then(res => res.json())
+.then(data => {
+let t = data.data.timings;
+
+document.getElementById("times").style.display="block";
+document.getElementById("fajr").innerText = "ফজর: " + t.Fajr;
+document.getElementById("dhuhr").innerText = "জোহর: " + t.Dhuhr;
+document.getElementById("asr").innerText = "আসর: " + t.Asr;
+document.getElementById("maghrib").innerText = "মাগরিব: " + t.Maghrib;
+document.getElementById("isha").innerText = "ইশা: " + t.Isha;
+});
+}
+
+// PWA Install
+let deferredPrompt;
+const installBtn = document.getElementById("installBtn");
+
+window.addEventListener("beforeinstallprompt", (e) => {
+e.preventDefault();
+deferredPrompt = e;
+installBtn.style.display = "block";
+});
+
+installBtn.addEventListener("click", async () => {
+if(deferredPrompt){
+deferredPrompt.prompt();
+deferredPrompt = null;
+}
+});
+
+// Register Service Worker
+if("serviceWorker" in navigator){
+navigator.serviceWorker.register("sw.js");
+}
+</script>
+
+</body>
+</html>
